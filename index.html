@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <title>POI rond het pand</title>
+
+  <!-- Leaflet CSS -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+    }
+    #map {
+      width: 100%;
+      height: 100%;
+    }
+    .radius-label {
+      background: rgba(0,0,0,0.6);
+      color: #fff;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+    }
+    .legend {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(255,255,255,0.9);
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-family: sans-serif;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+
+  <div class="legend">
+    <strong>Raggio dal bene</strong><br />
+    • 2 km – cerchio interno<br />
+    • 4 km – cerchio medio<br />
+    • 6 km – cerchio esterno
+  </div>
+
+  <!-- Leaflet JS -->
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+
+  <script>
+    // Coördinaten van het pand
+    const centerLat = 42.814389;
+    const centerLng = 10.998917;
+
+    // Maak de kaart
+    const map = L.map('map').setView([centerLat, centerLng], 12);
+
+    // OpenStreetMap tiles
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap-contributors'
+    }).addTo(map);
+
+    // Marker voor het pand zelf
+    L.marker([centerLat, centerLng])
+      .addTo(map)
+      .bindPopup('<b>Immobile</b><br>Posizione principale');
+
+    // Straalcirkels in meters
+    const radii = [
+      { r: 2000, label: '2 km' },
+      { r: 4000, label: '4 km' },
+      { r: 6000, label: '6 km' }
+    ];
+
+    radii.forEach((item) => {
+      const circle = L.circle([centerLat, centerLng], {
+        radius: item.r,
+        color: '#ffffff',
+        weight: 2,
+        fillColor: '#000000',
+        fillOpacity: 0.15
+      }).addTo(map);
+
+      // Label op de rand van de cirkel
+      const offsetLat = centerLat + (item.r / 1000) * 0.009; // kleine benadering
+      L.marker([offsetLat, centerLng], {
+        interactive: false
+      })
+        .addTo(map)
+        .bindTooltip(item.label, {
+          permanent: true,
+          direction: 'center',
+          className: 'radius-label'
+        })
+        .openTooltip();
+    });
+
+    // Voorbeeld-POI's (pas dit zelf aan)
+    const poiList = [
+      { name: 'Trasporti pubblici', lat: 42.820, lng: 10.990 },
+      { name: 'Taxi',              lat: 42.809, lng: 11.005 },
+      { name: 'Stazione',          lat: 42.825, lng: 10.980 },
+      { name: 'Aeroporto',         lat: 42.790, lng: 11.020 },
+      { name: 'Scuola',            lat: 42.818, lng: 10.985 },
+      { name: 'Asilo nido',        lat: 42.812, lng: 11.010 },
+      { name: 'Ospedale',          lat: 42.804, lng: 10.995 },
+      { name: 'Negozi',            lat: 42.822, lng: 11.005 },
+      { name: 'Gastronomia',       lat: 42.817, lng: 10.975 }
+    ];
+
+    poiList.forEach(poi => {
+      L.marker([poi.lat, poi.lng])
+        .addTo(map)
+        .bindPopup('<b>' + poi.name + '</b>');
+    });
+  </script>
+</body>
+</html>
